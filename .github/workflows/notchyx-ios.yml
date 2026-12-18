@@ -39,10 +39,13 @@ jobs:
             -scheme "$XCODE_SCHEME" \
             -configuration Release \
             -sdk iphoneos \
+            -destination "generic/platform=iOS" \
             -archivePath "build/NotchyX.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build/xcodebuild.log | grep -E "error:|warning:.*failed|BUILD FAILED" || true
+          test -d build/NotchyX.xcarchive
 
       - name: Package IPA artifact
         run: |
