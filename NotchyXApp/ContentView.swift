@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(NotchyXStore.self) private var store
     @State private var selectedTab = 0
     @State private var currentActivity: Activity<NotchyXAttributes>?
+    @Environment(\\.scenePhase) private var scenePhase
     
     // State untuk Simulasi iPhone 17 Dynamic Island
     @State private var islandExpanded = false
@@ -221,6 +222,11 @@ struct ContentView: View {
                 Spacer(minLength: 4)
             }
             .padding(.vertical, 8)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background || phase == .inactive {
+                    updateLiveActivity()
+                }
+            }
         }
     }
 
@@ -243,5 +249,20 @@ struct ContentView: View {
             timerLabel: store.formattedFocusTime
         )
         currentActivity = try? Activity.request(attributes: attributes, content: .init(state: state, staleDate: nil))
+    }
+
+    private func updateLiveActivity() {
+        guard let activity = currentActivity else { return }
+        let state = NotchyXAttributes.ContentState(
+            mode: selectedTab == 5 ? "focus" : "music",
+            title: selectedTab == 5 ? (store.isID ? "Sesi Fokus" : "Focus Session") : store.trackTitle,
+            subtitle: selectedTab == 5 ? store.formattedFocusTime : store.trackArtist,
+            progress: store.trackProgress,
+            isPlaying: store.isPlaying,
+            timerLabel: store.formattedFocusTime
+        )
+        Task {
+            await activity.update(.init(state: state, staleDate: nil))
+        }
     }
 }
