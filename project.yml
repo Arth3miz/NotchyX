@@ -22,13 +22,20 @@ targets:
       - path: NotchyXApp/WeatherService.swift
       - path: Shared/NotchyXAttributes.swift
       - path: Shared/ShelfSharedStore.swift
+    info:
+      path: NotchyXApp/Info.plist
+      properties:
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.notchyx.app
+            CFBundleURLSchemes:
+              - notchyx
+        NSSupportsLiveActivities: true
+        NSLocationWhenInUseUsageDescription: "Digunakan untuk menampilkan cuaca lokasi Anda di NotchyX."
+        NSCalendarsFullAccessUsageDescription: "Digunakan untuk menampilkan agenda kalender hari ini di NotchyX."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.app
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSSupportsLiveActivities: YES
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Digunakan untuk menampilkan cuaca lokasi Anda di NotchyX."
-        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Digunakan untuk menampilkan agenda kalender hari ini di NotchyX."
     dependencies:
       - target: NotchyXLiveActivity
       - target: NotchyXShareExtension

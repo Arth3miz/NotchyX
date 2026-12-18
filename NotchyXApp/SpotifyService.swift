@@ -30,7 +30,7 @@ final class SpotifyAuthContextProvider: NSObject, ASWebAuthenticationPresentatio
 @MainActor
 final class SpotifyService {
     static let shared = SpotifyService()
-    private let clientID = "GANTI_DENGAN_SPOTIFY_CLIENT_ID"
+    private let clientID = "69e6e4ed963d43c2a904820c4ef4247e"
     private let redirectURI = "notchyx://callback"
     private let callbackScheme = "notchyx"
     private let tokenKey = "notchyx_spotify_access_token"
