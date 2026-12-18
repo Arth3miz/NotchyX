@@ -7,6 +7,7 @@ settings:
   base:
     DEVELOPMENT_TEAM: ""
     SWIFT_VERSION: "5.9"
+    GENERATE_INFOPLIST_FILE: YES
 targets:
   NotchyXApp:
     type: application
@@ -24,14 +25,10 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.app
+        GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Digunakan untuk menampilkan cuaca lokasi Anda di NotchyX."
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Digunakan untuk menampilkan agenda kalender hari ini di NotchyX."
-    entitlements:
-      path: NotchyXApp/NotchyXApp.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.example.notchyx
     dependencies:
       - target: NotchyXLiveActivity
       - target: NotchyXShareExtension
@@ -44,11 +41,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.liveactivity
-    entitlements:
-      path: NotchyXLiveActivity/NotchyXLiveActivity.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.example.notchyx
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: NotchyX Live Activity
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
   NotchyXShareExtension:
     type: app-extension
     platform: iOS
@@ -58,8 +53,6 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.share
-    entitlements:
-      path: NotchyXShareExtension/NotchyXShareExtension.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.com.example.notchyx
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: NotchyX Shelf
+        INFOPLIST_KEY_NSHumanReadableCopyright: ""
