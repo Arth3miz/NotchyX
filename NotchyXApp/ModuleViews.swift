@@ -181,4 +181,18 @@ struct FocusModuleView: View {
                     store.focusRunning.toggle()
                 }
                 .buttonStyle(.borderedProminent).tint(.green)
-                Button(store.isID ? "Reset" : "Reset
+                Button(store.isID ? "Reset" : "Reset") {
+                    store.focusRunning = false
+                    store.focusSecondsLeft = 25 * 60
+                }
+                .buttonStyle(.bordered).tint(.white)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20))
+        .onReceive(timer) { _ in
+            if store.focusRunning && store.focusSecondsLeft > 0 { store.focusSecondsLeft -= 1 }
+        }
+    }
+}
