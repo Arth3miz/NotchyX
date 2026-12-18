@@ -9,6 +9,7 @@ on:
       - "NotchyXLiveActivity/**"
       - "NotchyXShareExtension/**"
       - "Shared/**"
+      - "project.yml"
       - "NotchyX.xcodeproj/**"
       - ".github/workflows/notchyx-ios.yml"
 
@@ -22,6 +23,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
 
       - name: Archive (unsigned for Sideloadly / AltServer)
         run: |
