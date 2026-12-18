@@ -5,7 +5,7 @@ struct ContentView: View {
     @Environment(NotchyXStore.self) private var store
     @State private var selectedTab = 0
     @State private var currentActivity: Activity<NotchyXAttributes>?
-    @Environment(\\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) private var scenePhase
     
     // State untuk Simulasi iPhone 17 Dynamic Island
     @State private var islandExpanded = false
