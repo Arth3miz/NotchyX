@@ -14,44 +14,39 @@ struct NotchyXNotification: Identifiable {
     let color: Color
 }
 
+@MainActor
 @Observable
 final class NotchyXStore {
     var lang: AppLang = .id
 
-    // Music / Spotify
     var isPlaying: Bool = true
     var trackTitle: String = "Midnight Lo-Fi"
     var trackArtist: String = "NotchyX Audio"
     var trackProgress: Double = 0.42
     var artworkURL: URL?
-    var spotifyConnected: Bool = SpotifyService.shared.isConnected
+    var spotifyConnected: Bool = false
     var spotifyStatusMessage: String?
-    private var pollingTask: Task<Void, Never>?
+    @ObservationIgnored private var pollingTask: Task<Void, Never>?
 
-    // Calendar
     let days = ["M", "T", "W", "T", "F", "S", "S"]
     let dates = [14, 15, 16, 17, 18, 19, 20]
     var activeDayIndex: Int = 4
     var todayAgenda: [CalendarAgendaItem] = []
-    var calendarGranted: Bool = (CalendarService.shared.authorizationStatus == .fullAccess)
+    var calendarGranted: Bool = false
 
-    // Notifications
     var notifications: [NotchyXNotification] = [
         .init(sender: "Team", message: "Design review at 13:30", time: "2m", color: .blue),
         .init(sender: "Calendar", message: "Weekly sync in 30 mins", time: "15m", color: .green),
         .init(sender: "System", message: "Shelf synced", time: "1h", color: .orange)
     ]
 
-    // Shelf (App Group shared)
     var shelfItems: [SharedShelfItem] = ShelfSharedStore.load()
 
-    // Weather
     var weatherCity: String = "Banda Aceh"
     var weatherTemp: Int = 30
     var weatherHigh: Int = 32
     var weatherLow: Int = 24
 
-    // Focus Timer
     var focusSecondsLeft: Int = 25 * 60
     var focusRunning: Bool = false
 
@@ -63,6 +58,13 @@ final class NotchyXStore {
         return String(format: "%02d:%02d", m, s)
     }
 
+    init() {
+        Task { @MainActor in
+            self.spotifyConnected = SpotifyService.shared.isConnected
+            self.calendarGranted = (CalendarService.shared.authorizationStatus == .fullAccess)
+        }
+    }
+
     func addShelfItem(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -72,7 +74,7 @@ final class NotchyXStore {
     }
 
     func connectSpotify() {
-        Task {
+        Task { @MainActor in
             do {
                 try await SpotifyService.shared.connect()
                 spotifyConnected = true
@@ -87,7 +89,7 @@ final class NotchyXStore {
 
     func startSpotifyPolling() {
         pollingTask?.cancel()
-        pollingTask = Task {
+        pollingTask = Task { @MainActor in
             while !Task.isCancelled {
                 await syncSpotifyNowPlaying()
                 try? await Task.sleep(for: .seconds(5))
@@ -117,7 +119,7 @@ final class NotchyXStore {
     func togglePlayPause() {
         let nextPlaying = !isPlaying
         isPlaying = nextPlaying
-        Task {
+        Task { @MainActor in
             await SpotifyService.shared.sendPlaybackCommand(nextPlaying ? "play" : "pause", method: "PUT")
             try? await Task.sleep(for: .milliseconds(400))
             await syncSpotifyNowPlaying()
@@ -125,7 +127,7 @@ final class NotchyXStore {
     }
 
     func skipTrack(forward: Bool) {
-        Task {
+        Task { @MainActor in
             await SpotifyService.shared.sendPlaybackCommand(forward ? "next" : "previous", method: "POST")
             try? await Task.sleep(for: .milliseconds(500))
             await syncSpotifyNowPlaying()
@@ -133,7 +135,7 @@ final class NotchyXStore {
     }
 
     func refreshCalendar() {
-        Task {
+        Task { @MainActor in
             if !calendarGranted {
                 calendarGranted = await CalendarService.shared.requestAccess()
             }
@@ -143,7 +145,7 @@ final class NotchyXStore {
     }
 
     func refreshWeather() {
-        Task {
+        Task { @MainActor in
             guard let result = try? await WeatherService.shared.fetchWeather() else { return }
             weatherCity = result.city
             weatherTemp = result.tempC
