@@ -20,6 +20,7 @@ targets:
       - path: NotchyXApp/SpotifyService.swift
       - path: NotchyXApp/CalendarService.swift
       - path: NotchyXApp/WeatherService.swift
+      - path: NotchyXApp/Assets.xcassets
       - path: Shared/NotchyXAttributes.swift
       - path: Shared/ShelfSharedStore.swift
     info:
@@ -36,30 +37,4 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.app
         GENERATE_INFOPLIST_FILE: YES
-    dependencies:
-      - target: NotchyXLiveActivity
-      - target: NotchyXShareExtension
-  NotchyXLiveActivity:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: NotchyXLiveActivity/NotchyXLiveActivity.swift
-      - path: Shared/NotchyXAttributes.swift
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.liveactivity
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: NotchyX Live Activity
-        INFOPLIST_KEY_NSHumanReadableCopyright: ""
-  NotchyXShareExtension:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: NotchyXShareExtension/ShareViewController.swift
-      - path: Shared/ShelfSharedStore.swift
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.share
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: NotchyX Shelf
-        INFOPLIST_KEY_NSHumanReadableCopyright: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
