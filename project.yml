@@ -1,4 +1,4 @@
-﻿name: NotchyX
+name: NotchyX
 options:
   bundleIdPrefix: com.example.notchyx
   deploymentTarget:
@@ -12,12 +12,15 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: NotchyXApp
-        includes:
-          - "*.swift"
-      - path: Shared
-        includes:
-          - "*.swift"
+      - path: NotchyXApp/NotchyXApp.swift
+      - path: NotchyXApp/NotchyXStore.swift
+      - path: NotchyXApp/ContentView.swift
+      - path: NotchyXApp/ModuleViews.swift
+      - path: NotchyXApp/SpotifyService.swift
+      - path: NotchyXApp/CalendarService.swift
+      - path: NotchyXApp/WeatherService.swift
+      - path: Shared/NotchyXAttributes.swift
+      - path: Shared/ShelfSharedStore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.notchyx.app
@@ -36,9 +39,7 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: NotchyXLiveActivity
-        includes:
-          - "*.swift"
+      - path: NotchyXLiveActivity/NotchyXLiveActivity.swift
       - path: Shared/NotchyXAttributes.swift
     settings:
       base:
@@ -52,9 +53,7 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: NotchyXShareExtension
-        includes:
-          - "*.swift"
+      - path: NotchyXShareExtension/ShareViewController.swift
       - path: Shared/ShelfSharedStore.swift
     settings:
       base:

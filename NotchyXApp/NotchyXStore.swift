@@ -1,4 +1,4 @@
-﻿import SwiftUI
+import SwiftUI
 import Observation
 
 enum AppLang: String, CaseIterable {
