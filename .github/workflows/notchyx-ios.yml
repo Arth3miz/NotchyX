@@ -1,28 +1,17 @@
 name: NotchyX iOS Build
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
-    paths:
-      - "NotchyXApp/**"
-      - "NotchyXLiveActivity/**"
-      - "NotchyXShareExtension/**"
-      - "Shared/**"
-      - "project.yml"
-      - "NotchyX.xcodeproj/**"
-      - ".github/workflows/notchyx-ios.yml"
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build-unsigned-ipa:
     runs-on: macos-latest
-    env:
-      XCODE_PROJECT: NotchyX.xcodeproj
-      XCODE_SCHEME: NotchyXApp
-
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -33,31 +22,28 @@ jobs:
       - name: Archive (unsigned for Sideloadly / AltServer)
         run: |
           set -o pipefail
-          mkdir -p build
-          xcodebuild archive \
-            -project "$XCODE_PROJECT" \
-            -scheme "$XCODE_SCHEME" \
+          xcodebuild -project NotchyX.xcodeproj \
+            -scheme NotchyXApp \
             -configuration Release \
             -sdk iphoneos \
-            -destination "generic/platform=iOS" \
-            -archivePath "build/NotchyX.xcarchive" \
+            -archivePath "$RUNNER_TEMP/NotchyX.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            2>&1 | tee build/xcodebuild.log | grep -E "error:|warning:.*failed|BUILD FAILED" || true
-          test -d build/NotchyX.xcarchive
+            archive
 
       - name: Package IPA artifact
         run: |
-          mkdir -p build/ipa/Payload
-          APP_PATH=$(find build/NotchyX.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
-          test -n "$APP_PATH"
-          cp -R "$APP_PATH" build/ipa/Payload/
-          (cd build/ipa && zip -qry ../NotchyX-unsigned.ipa Payload)
+          mkdir -p "$RUNNER_TEMP/ipa_out/Payload"
+          APP_PATH=$(find "$RUNNER_TEMP/NotchyX.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa_out/Payload/"
+          (cd "$RUNNER_TEMP/ipa_out" && zip -qry "$RUNNER_TEMP/NotchyX-unsigned.ipa" Payload)
+          mkdir -p artifacts
+          cp "$RUNNER_TEMP/ipa_out/../NotchyX-unsigned.ipa" artifacts/NotchyX-unsigned.ipa 2>/dev/null || cp "$RUNNER_TEMP/NotchyX-unsigned.ipa" artifacts/NotchyX-unsigned.ipa
 
       - name: Upload IPA artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v4
         with:
           name: NotchyX-iOS-IPA
-          path: build/NotchyX-unsigned.ipa
-          retention-days: 14
+          path: artifacts/NotchyX-unsigned.ipa
+          if-no-files-found: error
