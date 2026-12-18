@@ -1,0 +1,53 @@
+﻿name: NotchyX iOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "NotchyXApp/**"
+      - "NotchyXLiveActivity/**"
+      - "NotchyXShareExtension/**"
+      - "Shared/**"
+      - "NotchyX.xcodeproj/**"
+      - ".github/workflows/notchyx-ios.yml"
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-latest
+    env:
+      XCODE_PROJECT: NotchyX.xcodeproj
+      XCODE_SCHEME: NotchyXApp
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Archive (unsigned for Sideloadly / AltServer)
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "build/NotchyX.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA artifact
+        run: |
+          mkdir -p build/ipa/Payload
+          APP_PATH=$(find build/NotchyX.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_PATH"
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../NotchyX-unsigned.ipa Payload)
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotchyX-iOS-IPA
+          path: build/NotchyX-unsigned.ipa
+          retention-days: 14

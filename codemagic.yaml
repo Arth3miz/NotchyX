@@ -1,0 +1,36 @@
+﻿workflows:
+  notchyx-ios-unsigned-ipa:
+    name: NotchyX iOS Unsigned IPA (Sideloading)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        XCODE_PROJECT: "NotchyX.xcodeproj"
+        XCODE_SCHEME: "NotchyXApp"
+      xcode: latest
+    scripts:
+      - name: Check Xcode project & schemes
+        script: xcodebuild -list -project "$XCODE_PROJECT"
+      - name: Build archive (without signing for sideload)
+        script: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "build/NotchyX.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: Package Payload & IPA
+        script: |
+          mkdir -p build/ipa/Payload
+          APP_PATH=$(find build/NotchyX.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_PATH"
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../NotchyX-unsigned.ipa Payload)
+    artifacts:
+      - build/NotchyX-unsigned.ipa
+      - build/NotchyX.xcarchive/**
