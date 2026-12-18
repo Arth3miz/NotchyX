@@ -1,4 +1,4 @@
-﻿.DS_Store
+.DS_Store
 build/
 DerivedData/
 *.xcworkspace/xcuserdata/
@@ -6,3 +6,5 @@ DerivedData/
 *.ipa
 *.dSYM.zip
 *.dSYM/
+fix-xcodegen.ps1
+populate-notchyx-app.ps1
